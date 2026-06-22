@@ -24,7 +24,12 @@ SCHEMA = {
 
 
 def main() -> None:
-    client = weaviate.Client(URL)
+    # Support both older v3-style `weaviate.Client(URL)` (used in tests)
+    # and newer v4 `weaviate.WeaviateClient(url=...)` (real runtimes).
+    try:
+        client = weaviate.Client(URL)
+    except TypeError:
+        client = weaviate.WeaviateClient(url=URL)
     if not client.schema.exists("Chunk"):
         client.schema.create_class(SCHEMA)
 
