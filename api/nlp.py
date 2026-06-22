@@ -17,6 +17,18 @@ def extract_entities(text: str, nlp) -> list[Entity]:
         list[Entity] ordered by `start` ascending (the Evaluation
         Methodology requires monotonic non-decreasing `start`).
     """
-    # TODO: call `doc = nlp(text)`, build Entity instances from
+    #  call `doc = nlp(text)`, build Entity instances from
     #       `doc.ents`, and sort the result by `start` before returning.
-    raise NotImplementedError
+    doc = nlp(text)
+    entities = []
+    for ent in doc.ents:
+        entities.append(
+            Entity(
+                text=ent.text,
+                label=ent.label_,
+                start=ent.start_char,
+                end=ent.end_char
+            )
+        )
+    entities.sort(key=lambda e: e.start)
+    return entities

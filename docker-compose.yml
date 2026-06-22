@@ -22,4 +22,29 @@
 #   so the page fetch resolves against `undefined`. ports 3000:3000;
 #   depends_on api with condition: service_healthy.
 
-services: {}
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file: api/.env
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
